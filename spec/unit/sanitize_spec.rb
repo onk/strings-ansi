@@ -26,6 +26,14 @@ RSpec.describe Strings::ANSI, "#sanitize" do
     it "removes erasing codes" do
       expect(Strings::ANSI.sanitize("\e[123Kfoo\e[0m")).to eq("foo")
     end
+
+    it "keeps literal closing brackets that follow color codes" do
+      expect(Strings::ANSI.sanitize("\e[38;2;249;38;114m]\e[0m")).to eq("]")
+    end
+
+    it "keeps literal opening brackets that follow color codes" do
+      expect(Strings::ANSI.sanitize("\e[38;2;249;38;114m[\e[0m")).to eq("[")
+    end
   end
 
   context "when string contains hyperlink escape sequence" do

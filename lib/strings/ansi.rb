@@ -13,19 +13,25 @@ module Strings
 
     # The regex to match ANSI codes
     ANSI_MATCHER = %r{
-      (?>\033(
-        \[[\[?>!]?\d*(;\d+)*[ ]?[a-zA-Z~@$^\]_\{\\] # graphics
-        |
-        \#?\d # cursor modes
-        |
-        [)(%+\-*/. ](\d|[a-zA-Z@=%]|) # character sets
-        |
-        O[p-xA-Z] # special keys
-        |
-        [a-zA-Z=><~\}|] # cursor movement
-        |
-        \]8;[^;]*;.*?(\033\\|\07) # hyperlink
-      ))
+      (?>
+        \e(?:
+          \]8;[^;]*;.*?(?:\e\\|\x07) # hyperlink (OSC 8)
+          |
+          \[[\x30-\x3F\[]*[\x20-\x23\x25-\x2F]*(?:(?!\[)[\x40-\x7E]) # CSI without $ intermediates
+          |
+          \[[\x30-\x3F\[]*\$ # CSI sequences that terminate with $
+          |
+          \[[\x30-\x3F\[]*[\x20-\x2F]*\$(?:(?!\[)[\x40-\x7E]) # CSI with $ intermediate (e.g. DEC private)
+          |
+          \#?\d # cursor save/restore and ESC# variants
+          |
+          [)(%+\-*/. ](?:[\dA-Za-z@=%])? # character set selection
+          |
+          O[p-xA-Z] # special keys
+          |
+          [a-zA-Z=><~\}|] # single-char sequences
+        )
+      )
     }x.freeze
 
     # Return a copy of string with ANSI characters removed

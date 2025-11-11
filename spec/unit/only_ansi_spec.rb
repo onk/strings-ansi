@@ -33,4 +33,13 @@ RSpec.describe Strings::ANSI, "#only_ansi?" do
     expect(Strings::ANSI.only_ansi?("\e]8;;https://google.com\alabel\e]8;;\a")).to eq(false)
     expect(Strings::ANSI.only_ansi?("\e]8;;https://google.com\e\\label\e]8;;\e\\")).to eq(false)
   end
+
+  it "treats literal characters following ansi sequences as printable text" do
+    expect(Strings::ANSI.only_ansi?("\e[38;2;249;38;114m]")).to eq(false)
+    expect(Strings::ANSI.only_ansi?("\e[38;2;249;38;114m[")).to eq(false)
+  end
+
+  it "still reports strings with only ansi sequences" do
+    expect(Strings::ANSI.only_ansi?("\e[38;2;249;38;114m")).to eq(true)
+  end
 end
